@@ -12,8 +12,15 @@ const int rows = 20;
 const int columns = 10;
 
 
-const int cell_size = 25; //25 pixels for now
+const int cell_size = 25; //25 pixels
 
+vector<vector<Cell>> board(rows, vector<Cell>(columns));
+
+const int board_width = columns * cell_size;
+const int board_height = rows * cell_size;
+
+int current_piece_row = 0;
+int current_piece_column = columns / 2 - 2;
 
 
 struct Cell {
@@ -41,14 +48,65 @@ struct Cell {
 };
 
 struct Tetromino_Shape {
-    Vector2 origin;
-    vector<vector<int>> local_offsets;
+    vector<vector<vector<int>>> local_offsets;
     int rotation_index;
     Color tint;
+
+    Tetromino_Shape(const Tetromino_Shape &x) {
+        local_offsets = x.local_offsets;
+        rotation_index = x.rotation_index;
+        tint = x.tint;
+    }
+
+    Tetromino_Shape(const vector<vector<vector<int>>> &y, const int &z, const Color &c) {
+        local_offsets = y;
+        rotation_index = z;
+        tint = c;
+    }
+
+
 };
 
-Vector2 board_pos = Vector2{};
-vector<vector<Cell>> board(rows, vector<Cell>(columns));
+vector<Tetromino_Shape> shapes(7);
+
+void Create_Shapes(vector<Tetromino_Shape> shp) {
+    vector<vector<vector<int>>> O_offsets = {{{0,1,1,0}, {0,1,1,0}, {0,0,0,0}, {0,0,0,0}}, {{0,1,1,0}, {0,1,1,0}, {0,0,0,0}, {0,0,0,0}}, 
+    {{0,1,1,0}, {0,1,1,0}, {0,0,0,0}, {0,0,0,0}}, {{0,1,1,0}, {0,1,1,0}, {0,0,0,0}, {0,0,0,0}}};
+
+    shp[0] = Tetromino_Shape(O_offsets, 0, YELLOW);
+
+    vector<vector<vector<int>>> I_offsets = {{{0,0,0,0}, {1,1,1,1}, {0,0,0,0}, {0,0,0,0}}, {{0,0,0,0}, {0,0,1,0}, {0,0,1,0}, {0,0,1,0}}, 
+    {{0,0,0,0}, {1,1,1,1}, {0,0,0,0}, {0,0,0,0}}, {{0,0,1,0}, {0,0,1,0}, {0,0,1,0}, {0,0,1,0}}};
+
+    shp[1] = Tetromino_Shape(I_offsets, 0, SKYBLUE);
+
+    vector<vector<vector<int>>> T_offsets = {{{0,0,0,0}, {0,1,1,1}, {0,0,1,0}, {0,0,0,0}}, {{0,0,0,0}, {0,0,0,1}, {0,0,1,1}, {0,0,0,1}},
+    {{0,0,0,0}, {0,0,0,0}, {0,0,1,0}, {0,1,1,1}}, {{0,0,0,0}, {0,1,0,0}, {0,1,1,0}, {0,1,0,0}}};
+
+    shp[2] = Tetromino_Shape(T_offsets, 0, PURPLE);
+
+    vector<vector<vector<int>>> J_offsets = {{{0,0,0,0}, {0,0,1,0}, {0,0,1,0}, {0,1,1,0}}, {{0,0,0,0}, {0,1,0,0}, {1,1,1,0}, {0,0,0,0}},
+    {{0,0,0,0}, {0,1,1,0}, {0,1,0,0}, {0,1,0,0}}, {{0,0,0,0}, {0,0,0,0}, {0,1,1,1}, {0,0,0,1}}};
+
+    shp[3] = Tetromino_Shape(J_offsets, 0, DARKBLUE);
+
+    vector<vector<vector<int>>> L_offsets = {{{0,0,0,0}, {0,1,0,0}, {0,1,0,0}, {0,1,1,0}}, {{0,0,0,0}, {0,0,0,0}, {1,1,1,0}, {0,1,0,0}},
+    {{0,0,0,0}, {1,1,0,0}, {0,1,0,0}, {0,1,0,0}}, {{0,0,0,0}, {0,0,0,0}, {0,1,1,1}, {0,0,0,1}}};
+
+    shp[4] = Tetromino_Shape(L_offsets, 0, ORANGE);
+
+    vector<vector<vector<int>>> S_offsets = {{{0,0,0,0}, {0,0,1,1}, {0,1,1,0}, {0,0,0,0}}, {{0,0,0,0}, {0,1,0,0}, {0,1,1,0}, {0,0,1,0}},
+    {{0,0,0,0}, {0,1,1,0}, {1,1,0,0}, {0,0,0,0}}, {{0,0,0,0}, {0,1,0,0}, {0,1,1,0}, {0,0,1,0}}};
+
+    shp[5] = Tetromino_Shape(S_offsets, 0, GREEN);
+
+    vector<vector<vector<int>>> Z_offsets = {{{0,0,0,0}, {0,1,1,0}, {0,0,1,1}, {0,0,0,0}}, {{0,0,0,0}, {0,0,1,0}, {0,1,1,0}, {0,1,0,0}},
+    {{0,0,0,0}, {1,1,0,0}, {0,1,1,0}, {0,0,0,0}}, {{0,0,0,0}, {0,0,1,0}, {0,1,1,0}, {0,1,0,0}}};
+
+    shp[6] = Tetromino_Shape(Z_offsets, 0, RED);
+}
+
+
 
 int main() {
 
@@ -57,9 +115,6 @@ int main() {
 
     const int window_width = GetScreenWidth();
     const int window_height = GetScreenHeight();
-
-    const int board_width = columns * cell_size;
-    const int board_height = rows * cell_size;
 
     const int offset_x = (GetScreenWidth() - board_width) / 2; // dynamically allocate margins based on board
     const int offset_y = (GetScreenHeight() - board_height) / 2;
