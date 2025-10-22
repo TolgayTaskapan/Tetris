@@ -4,6 +4,7 @@
 #include<cctype>
 #include<set>
 #include<vector>
+#include<random>
 using namespace std;
 
 
@@ -69,7 +70,7 @@ struct Tetromino_Shape {
 
 vector<Tetromino_Shape> shapes(7);
 
-void Create_Shapes(vector<Tetromino_Shape> shp) {
+void Create_Shapes(vector<Tetromino_Shape> &shp) {
     vector<vector<vector<int>>> O_offsets = {{{0,1,1,0}, {0,1,1,0}, {0,0,0,0}, {0,0,0,0}}, {{0,1,1,0}, {0,1,1,0}, {0,0,0,0}, {0,0,0,0}}, 
     {{0,1,1,0}, {0,1,1,0}, {0,0,0,0}, {0,0,0,0}}, {{0,1,1,0}, {0,1,1,0}, {0,0,0,0}, {0,0,0,0}}};
 
@@ -107,6 +108,29 @@ void Create_Shapes(vector<Tetromino_Shape> shp) {
 }
 
 
+Tetromino_Shape Random_Shape(const vector<Tetromino_Shape> &shps) {
+    int random_index = rand() % shps.size();
+
+    return shps[random_index];
+}
+
+void Draw_Shape(const Tetromino_Shape &piece, int curr_row, int curr_col) {
+    auto& grid = piece.local_offsets[piece.rotation_index];
+
+    for(int i = 0; i < 4; i++) {
+        for(int j = 0; j < 4; j++) {
+            if(grid[i][j] == 1) {
+                int board_r = curr_row + i;
+                int board_c = curr_col + j;
+                if(board_r >= 0 && board_r < rows && board_c >= 0 && board_c < columns) {
+                    Vector2 pos = board[board_r][board_c];
+                    DrawRectangle(pos.x, pos.y, cell_size, cell_size, piece.tint);
+                }
+            }
+        }
+    }
+}
+
 
 int main() {
 
@@ -125,6 +149,8 @@ int main() {
         }
     }
 
+    Create_Shapes(shapes);
+
     while(!WindowShouldClose()) {
         BeginDrawing();
             ClearBackground(BLACK);
@@ -133,6 +159,10 @@ int main() {
                     DrawRectangleLines(board[i][j].origin.x, board[i][j].origin.y, board[i][j].size, board[i][j].size, WHITE);
                 }    
             }
+
+            Draw_Shape(Random_Shape(shapes), current_piece_row, current_piece_column);
+
+            
             
         EndDrawing();
     }
